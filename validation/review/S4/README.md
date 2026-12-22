@@ -11,7 +11,7 @@ This is the source set for the current numbering. For the earlier files and thei
 
 ## Artwork and version
 
-These scripts draw the final artwork using the same 10 input CSVs and 51 table panels as the earlier release. Use Arial for the reference layout. The indigo circles and teal diamonds distinguish the two sets in the main comparisons. The manuscript and supplement contain the formatted tables. The table CSVs preserve their contents without styling.
+These scripts draw the final artwork using the same 10 input CSVs and 51 table panels as the preceding layout. Use Arial for the reference layout. In the main comparisons, blue circles mark FHS-512 and orange diamonds mark the independent holdout. Figure 2 uses a dashed zero line. Figure 3 and Figure S2 use solid zero lines and dashed means in the detail views. Grey denotes the separate historical recent-PDB set in Figures S2 and S3. Supplementary legends define the symbols for each historical analysis. The manuscript and supplement contain the formatted tables. The table CSVs preserve their contents without styling.
 
 For the optional graphical abstract, install Pillow and run `python plot_main.py --graphical-abstract` from this directory. This writes the three main figures and `rendered/Graphical_Abstract.png`. It needs the sibling `S3/scores.csv` and `S3/calibration.csv`. The ten numbered figures do not require Pillow.
 

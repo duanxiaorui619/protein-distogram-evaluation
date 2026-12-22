@@ -22,10 +22,11 @@ if not found:
     raise RuntimeError('Set FIGURE_FONT_DIR to a directory with Arial, Liberation Sans or DejaVu Sans regular and bold fonts.')
 for tag,fn in zip(['A','B'],found):
     fm.registerFont(TTFont(tag,str(folder/fn)))
+svgfont = 'Liberation Sans' if 'Liberation' in found[0] else 'DejaVu Sans' if 'DejaVu' in found[0] else 'Arial'
 print('Typefaces:',found)
 W=166/25.4*72
-ink='#17283D';mut='#3D5064';line='#CFDBE6';pale='#EDF3F8';slate='#566D81'
-cols=['#38499A','#007E74'];faint=['#E3E9FA','#D8F1EC']
+ink='#181D23';mut='#38424B';line='#D2D7DC';pale='#F0F3F5';slate='#4F5961'
+cols=['#1769A4','#C4540B'];faint=['#E4F1FB','#FDEBDD']
 def init(num,h):
  global c,s,H,stem,fs
  stem='FigureS'+str(num);H=h;fs=[]
@@ -37,12 +38,12 @@ def done():
  (F/(stem+'.svg')).write_text('\n'.join(s+['</svg>']),encoding='utf-8')
  print(stem,'size',W,H,'type',min(fs),max(fs))
 def txt(x,y,t,z=11,b=False,col=ink,a='l'):
- if z<11:z=11
+ z = round(max(9.2, z * .9), 2)
  fs.append(z);f='B' if b else 'A'
  t=str(t);tw=fm.stringWidth(t,f,z);x-=tw*{'l':0,'c':.5,'r':1}[a]
- if x<-.01 or x+tw>W+.01 or y<z*.72 or y>H-1:print('overflow!',x,y,tw,t)
+ if x<-.01 or x+tw>W+.01 or y<z*.72 or y>H-1:raise ValueError(('Label outside canvas',x,y,tw,t))
  c.setFillColor(HexColor(col));c.setFont(f,z);c.drawString(x,H-y,t)
- s.append(f'<text x="{x}" y="{y}" font-family="Arial, sans-serif" font-weight="{700 if b else 400}" font-size="{z}" fill="{col}">{escape(t)}</text>')
+ s.append(f'<text x="{x}" y="{y}" font-family="{svgfont}, Arial, sans-serif" font-weight="{700 if b else 400}" font-size="{z}" fill="{col}">{escape(t)}</text>')
  return x+tw
 def path(pts,clr=ink,wd=1,fill=None,dash=None):
  p=c.beginPath();p.moveTo(pts[0][0],H-pts[0][1])
@@ -66,14 +67,15 @@ def sym(x,y,j,r=4):
 def arr(x,y,x1):
  ln(x,y,x1-4,y,slate,1.15);path([(x1-5,y-3),(x1,y),(x1-5,y+3)],slate,0,slate)
 def hdr(k,y,name):
- panel(k,y);txt(26,y,name,13.5,True)
+ panel(k,y)
+ txt(26,y,name,13,True)
 def panel(k,y):
- box(3,y-13.1,17,17,'#243F60')
- txt(11.5,y-.2,k,12.6,True,'#FFFFFF','c')
+ txt(3,y,'('+k+')',13,True)
 def band(y,h):
- box(3,y,464,h,'#EAF1F8')
+ ln(4,y,466,y,ink,.85)
+ ln(4,y+h,466,y+h,slate,.6)
 def strip(y,h):
- box(3,y,464,h,'#F3F7FB')
+ box(4,y,462,h,'#F5F6F7')
 def fmt(x,n=3):return (('%+.*f'%(n,x)) if x else '0').replace('-','−')
 
 def left(x,y,t):txt(x,y,t,10.5,True,mut)
@@ -94,7 +96,8 @@ def p1():
  ('Composition','Mean embedding','μμμμμμ','μμμμμμ'),
  ('Position only','Zero token vector','000000','000000'),
  ('Shuffled training','New order each epoch','TLKGAM','MKTLGA')]):
-  y=69+j*48;ln(4,y-20,466,y-20)
+  y=69+j*48
+  if j:ln(4,y-20,466,y-20)
   txt(25,y,name,11.2,True);txt(25,y+15,msg,10.5,False,mut)
   tokens(152,y+3,items,int(j!=0));tokens(321,y+3,test,int(test!='MKTLGA'))
  ln(4,288,466,288,slate,1)
@@ -114,20 +117,21 @@ def p2():
   for k,(x0,x1,lo,hi,tt) in enumerate([(43,204,-1.5,1.5,[-1.5,-.75,0,.75,1.5]),(260,454,-.3,.3,[-.3,-.15,0,.15,.3])]):
    X=lambda v:x0+(x1-x0)*(v-lo)/(hi-lo)
    Y=lambda p:y+108-70*p
-   left(x0,y+24,['Cumulative share  ·  Full range','Detail'][k])
+   left(x0,y+24,['Cumulative share, full range','Enlarged view'][k])
    if k:dash(357,y+20);right(x1,y+24,'Mean  '+fc(mn))
-   box(x0,Y(1),x1-x0,Y(0)-Y(1),'#F7F9FC')
+   box(x0,Y(1),x1-x0,Y(0)-Y(1),'#FFFFFF')
    for f in [0,.5,1]:
     ln(x0,Y(f),x1,Y(f));txt(x0-6,Y(f)+3.4,str(round(100*f))+'%',10.5,False,mut,'r')
+   assert k or (vals[0] >= lo and vals[-1] <= hi)
    step=[(x0,Y(sum(vals<=lo)/N))]
    for m,v in enumerate(vals):
     if lo<v<=hi:step.extend([(X(v),Y(m/N)),(X(v),Y((m+1)/N))])
    step.append((x1,Y(sum(vals<=hi)/N)))
-   path([(x0,Y(0))]+step+[(x1,Y(0))],faint[0],0,faint[0])
-   ln(x0,Y(.5),x1,Y(.5),'#B6C7D7',.65)
-   ln(X(0),Y(0),X(0),Y(1),slate,1.1)
-   path(step,cols[0],2.0)
-   if k:ln(X(mn),Y(0),X(mn),Y(1),ink,1.35,[4,2.5])
+   ln(x0,Y(1),x0,Y(0),slate,.75)
+   ln(x0,Y(.5),x1,Y(.5),'#D2D7DC',.65)
+   ln(X(0),Y(0),X(0),Y(1),slate,.85)
+   path(step,slate if j==2 else cols[0],1.55)
+   if k:ln(X(mn),Y(0),X(mn),Y(1),ink,1.15,[4,2.5])
    ln(x0,Y(0),x1,Y(0),slate,.75)
    for t in tt:
     ln(X(t),Y(0),X(t),Y(0)+3,slate,.8);tick(X(t),Y(0)+15,'%g'%t)
@@ -150,8 +154,8 @@ def p3():
    q=y+24+h*20;v=float(r0['mean_difference']);x=X(v)
    txt(25,q+4,'Pass '+str(h+1) if j==2 else r0['seed'],10.8,False,mut)
    if j<2:sym(x,q,0,3.9)
-   else:path([(x-4,q),(x,q-4.5),(x+4,q),(x,q+4.5)],cols[1],1.6,'#FFFFFF')
-   txt(464,q+3.7,fc(v),11.2,False,cols[int(j==2)],'r')
+   else:path([(x-4,q),(x,q-4.5),(x+4,q),(x,q+4.5)],slate,1.6,'#FFFFFF')
+   txt(464,q+3.7,fc(v),11.2,False,slate if j==2 else cols[0],'r')
   v,l,h=[float(ref[k]) for k in ('mean','ci_low','ci_high')]
   q=y+89
   txt(25,q+4,'Mean (95% CI)',10.5,True)
@@ -168,7 +172,7 @@ def p4():
  init(4,269)
  band(1,23);strip(61,30);strip(121,30)
  left(7,16,'Protein');left(119,16,'Outputs per protein');right(465,16,'Affected')
- ln(5,26,465,26)
+
  for i,(sid,num) in enumerate(zip(L['S4']['proteins'],L['S4']['counts'])):
   y=46+i*30
   if i==5:ln(5,y-15,465,y-15)
@@ -179,7 +183,7 @@ def p4():
    else:
     path([(x+4.3*math.cos(a),y+4.3*math.sin(a)) for a in np.arange(0,6.25,.18)],cols[0],1,'#FFFFFF')
   txt(464,y+4,str(num)+' / 18',11.5,True,cols[int(num>0)],'r')
- ln(5,215,465,215)
+ ln(4,215,466,215,ink,.8)
  sym(13,233,1,4);txt(25,237,'Affected lookup',11,True,ink)
  x=174;y=233;path([(x+4.3*math.cos(a),y+4.3*math.sin(a)) for a in np.arange(0,6.25,.18)],cols[0],1,'#FFFFFF')
  txt(185,237,'Unaffected lookup',11,True,ink)
@@ -190,17 +194,17 @@ def p5():
  init(5,245)
  X=lambda t:89+t*7.37
  band(2,21);left(7,17,'Tolerance η');left(90,17,'Proteins with a match');right(464,17,'Out of 48')
- for yc in [63,101,139,177]:box(X(0),yc-7,X(48)-X(0),14,'#F0F4F9')
+ ln(X(0),43,X(0),201,slate,.8)
  for n in range(0,49,12):
-  x=X(n);ln(x,43,x,201,line,.8)
+  x=X(n);ln(x,43,x,201,line,.55)
   tick(x,217,n)
  for i,(lab,val) in enumerate(zip(L['S5']['eta'],L['S5']['counts'])):
   y=63+i*38
   txt(8,y+4,lab,11.7,True)
   box(X(0),y-7,X(val)-X(0),14,cols[0])
-  box(X(val)+5,y-6,16,13,"#FFFFFF");txt(X(val)+7,y+4,str(val),11.6,True,ink)
+  txt(X(val)+5,y+4,str(val),11.6,True,ink)
  x=X(24);ln(x,40,x,201,cols[1],1.8,[5,3])
- txt(x,34,'Minimum 24',11.1,True,ink,'c')
+ txt(x,35,'Minimum 24',11.1,True,ink,'c')
  ln(X(0),201,X(48),201,slate,.8)
  txt(235,239,'Number of development proteins',11.3,True,ink,'c')
  done()
@@ -216,7 +220,7 @@ def p6():
  for i,(sid,val) in enumerate(zip(L['S6']['proteins'],L['S6']['sumQ'])):
   y=60+i*29
   txt(7,y+4,sid,11.5,False)
-  ln(X(0),y,X(val),y,cols[0],1.95);sym(X(val),y,0,4.5)
+  ln(X(0),y,X(val),y,cols[0],1.5);sym(X(val),y,0,4.5)
   txt(464,y+4,format(val,','),11.5,True,cols[0],'r')
  x=X(32);ln(x,39,x,281,cols[1],1.7,[4,2.5]);txt(x+3,34,'Threshold 32',10.7,True,ink)
  ln(X(0),281,X(1600),281,slate,.85)
@@ -240,16 +244,18 @@ def p7():
   top=math.ceil(hist.max()/([50,20][j]))*[50,20][j]
   X=lambda t:45+408*(t-lo)/(hi-lo);Y=lambda v:y+151-h*v/top
   left(5,y+38,'Components')
-  box(X(lo),Y(top),X(hi)-X(lo),h,'#F6F9FC')
+  box(X(lo),Y(top),X(hi)-X(lo),h,'#FFFFFF')
   for t in range(0,top+1,[50,20][j]):
    ln(X(lo),Y(t),X(hi),Y(t),line,.65);txt(37,Y(t)+3,str(t),10.5,False,mut,'r')
   for k in [0,1]:
-   for left0,ct in zip(edges,hist[k]):
+   for ix,(left0,ct) in enumerate(zip(edges,hist[k])):
     if ct:
      x=X(left0);dx=X(left0+step)-x
-     box(x+.3,Y(ct),dx-.6,Y(0)-Y(ct),cols[k])
+     if hist[1-k,ix]:
+      dx=dx/2; x+=k*dx
+     box(x+.25,Y(ct),dx-.5,Y(0)-Y(ct),cols[k])
      if k==1:
-      for yy in np.arange(Y(ct)+4,Y(0)-2,4.5):ln(x+1.3,yy,x+dx-1.3,yy-2.2,'#FFFFFF',.8)
+      for yy in np.arange(Y(ct)+4,Y(0)-2,4.5):ln(x+.65,yy,x+dx-.65,yy-2.2,'#FFFFFF',.8)
   ln(X(lo),Y(0),X(hi),Y(0),slate,.8)
   for t in ([-18,-15,-12,-9,-6,-3,0] if j==0 else [-12,-10,-8,-6,-4,-2,0]):
    tick(X(t),Y(0)+15,t)
