@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+validation/review/S4/rendered/
+.DS_Store
+Thumbs.db

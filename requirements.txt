@@ -1,0 +1,3 @@
+# Current validation, tested on Python 3.12.14. For optional inference see validation/README.md.
+numpy==2.3.5
+reportlab==4.4.9

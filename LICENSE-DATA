@@ -1,0 +1,11 @@
+Data, tables, figures and model weights in this repository are made available
+under the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+For the data, tables, figures and model weights in this repository, credit
+Rui Duan (2026), "How Training Endpoints and the Aggregation of Calibration
+Errors Affect Protein Distogram Evaluation", and specify the GitHub commit
+used. Indicate any changes and retain attribution to the original sources.
+
+The derived coordinates originate from public Protein Data Bank entries;
+attribution to the PDB and the original structure authors is requested.

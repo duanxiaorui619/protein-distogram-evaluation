@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite Rui Duan, the study title and the GitHub commit used."
+title: "Data and code for How Training Endpoints and the Aggregation of Calibration Errors Affect Protein Distogram Evaluation"
+type: software
+repository-code: "https://github.com/duanxiaorui619/protein-distogram-evaluation"
+authors:
+  - family-names: Duan
+    given-names: Rui
+    orcid: "https://orcid.org/0009-0002-4968-3546"
+    affiliation: "College of Chemistry, Beijing Normal University, Beijing, China"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - protein distance prediction
+  - distogram
+  - input controls
+  - evaluation sensitivity
+  - reproducibility
